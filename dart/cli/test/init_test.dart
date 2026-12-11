@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:casama_cli/casama_cli.dart' show slugify;
 import 'package:casama_cli/casama_cli.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
@@ -204,5 +205,15 @@ void main() {
     );
     expect(check.exitCode, 0, reason: '${check.stdout}\n${check.stderr}');
     expect(check.stdout, contains('A pack'));
+  });
+
+  group('slugify', () {
+    test('normalizes names and enforces 63-char limit', () {
+      expect(slugify('Weekly Chase!'), 'weekly-chase');
+      expect(slugify('  --Hi__there--  '), 'hi-there');
+      expect(slugify('a' * 70).length, 63);
+      expect(slugify('${'x' * 62} y'), 'x' * 62);
+      expect(slugify('!!!'), '');
+    });
   });
 }
