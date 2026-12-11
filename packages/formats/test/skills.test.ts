@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lineDiff } from "../src/diff.ts";
-import { parseSkillMd, renderSkillMd } from "../src/skill-format.ts";
+import { parseFrontMatter, parseSkillMd, renderSkillMd } from "../src/skill-format.ts";
 
 describe("SKILL.md", () => {
   it("reads front matter, block scalars and the body", () => {
@@ -34,5 +34,39 @@ describe("lineDiff", () => {
       "  d",
     ]);
     expect(lineDiff("x", "x")).toEqual([]);
+  });
+});
+
+describe("parseFrontMatter", () => {
+  it("parses key: value and quoted values", () => {
+    const res = parseFrontMatter("name: demo\nsingle: 'it''s'\ndouble: \"a\\nb\"");
+    expect(res.name).toBe("demo");
+    expect(res.single).toBe("it's");
+    expect(res.double).toBe("a\nb");
+  });
+
+  it("parses folded (>) and literal (|) block scalars", () => {
+    const res = parseFrontMatter(
+      "folded: >\n  hello\n  world\nliteral: |\n  line1\n  line2",
+    );
+    expect(res.folded).toBe("hello world");
+    expect(res.literal).toBe("line1\nline2");
+  });
+
+  it("keeps indented lines under a key with no value as raw text", () => {
+    const res = parseFrontMatter("metadata:\n  version: 1\n  author: me");
+    expect(res.metadata).toContain("version: 1");
+    expect(res.metadata).toContain("author: me");
+  });
+
+  it("handles Windows line endings (\\r\\n)", () => {
+    const res = parseFrontMatter("a: 1\r\nb: 2\r\n");
+    expect(res.a).toBe("1");
+    expect(res.b).toBe("2");
+  });
+
+  it("skips lines that are not key: value", () => {
+    const res = parseFrontMatter("# comment\njust text\nvalid: yes");
+    expect(res).toEqual({ valid: "yes" });
   });
 });
