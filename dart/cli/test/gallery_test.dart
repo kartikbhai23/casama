@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:casama_cli/casama_cli.dart';
+import 'package:casama_cli/src/commands_gallery.dart' show fillGalleryInputs;
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
