@@ -164,4 +164,13 @@ void main() {
     expect(backend.exported, 0);
     expect(backend.deletedWith, isNull);
   });
+
+  test('ServerAddress.normalize treats 172.16-31.x as local http', () {
+    expect(ServerAddress.normalize('172.16.0.1:8787'), 'http://172.16.0.1:8787');
+    expect(ServerAddress.normalize('172.17.0.2:8787'), 'http://172.17.0.2:8787');
+    expect(ServerAddress.normalize('172.31.255.255'), 'http://172.31.255.255');
+    expect(ServerAddress.normalize('172.15.0.1'), 'https://172.15.0.1');
+    expect(ServerAddress.normalize('172.32.0.1'), 'https://172.32.0.1');
+    expect(ServerAddress.normalize('casama.example.com'), 'https://casama.example.com');
+  });
 }
